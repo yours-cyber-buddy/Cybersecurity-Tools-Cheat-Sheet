@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Tools Cheat Sheet</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the starfield background and tooltips */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a; /* Deep dark background */
+            color: #e0e0e0;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* Starfield Canvas */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Send it to the background */
+            opacity: 0.6; /* Slightly transparent */
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4a4a4a;
+            border-radius: 10px;
+            border: 2px solid #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6a6a6a;
+        }
+
+        /* Tooltip styling */
+        .group .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+            background-color: #2a2a2a;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%; /* Position above the button */
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 1px solid #444;
+        }
+
+        .group:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Tooltip arrow */
+        .group .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2a2a2a transparent transparent transparent;
+        }
+
+        /* Keyframes for subtle glow effect on buttons */
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.3), 0 0 10px rgba(0, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.6), 0 0 20px rgba(0, 255, 255, 0.4); }
+            100% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.3), 0 0 10px rgba(0, 255, 255, 0.2); }
+        }
+
+        .tool-button:hover {
+            animation: glow 1.5s infinite alternate;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.3s, opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 8px 30px rgba(0, 255, 255, 0.2);
+            position: relative;
+            border: 1px solid #333;
+            animation: fadeInScale 0.3s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-close-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close-button:hover {
+            color: #fff;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #cyan-400;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+        }
+
+        .modal-body {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #00ffff; /* Cyan */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Hidden by default */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 md:p-12 lg:p-16 flex flex-col items-center">
+    <!-- Starfield Canvas -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <header class="text-center mb-12 relative z-10">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-cyan-400 drop-shadow-lg">
+            Cybersecurity Tools Cheat Sheet
+        </h1>
+        <p class="mt-4 text-lg sm:text-xl text-gray-300">
+            A comprehensive guide to essential cybersecurity tools, categorized by technique.
+        </p>
+    </header>
+
+    <main class="w-full max-w-6xl relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <!-- Category: Information Gathering -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🕵️</span> Information Gathering
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Nmap</button>
+                    <span class="tooltip">Network scanner to discover hosts and services on a computer network.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Nmap">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Maltego</button>
+                    <span class="tooltip">Open-source intelligence and forensics application for gathering and linking data.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Maltego">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Recon-ng</button>
+                    <span class="tooltip">A full-featured reconnaissance framework designed for web-based open-source intelligence.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Recon-ng">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Shodan</button>
+                    <span class="tooltip">Search engine for Internet-connected devices.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Shodan">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">theHarvester</button>
+                    <span class="tooltip">Gathers open-source intelligence (OSINT) from various sources.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="theHarvester">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Sublist3r</button>
+                    <span class="tooltip">Fast subdomains enumeration tool for penetration testers.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Sublist3r">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Vulnerability Scanning -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🛡️</span> Vulnerability Scanning
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Nessus</button>
+                    <span class="tooltip">A proprietary vulnerability scanner that performs comprehensive security audits.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Nessus">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">OpenVAS</button>
+                    <span class="tooltip">An open-source vulnerability scanner and manager, part of Greenbone Security Manager.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="OpenVAS">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Nikto</button>
+                    <span class="tooltip">Web server scanner that performs comprehensive tests against web servers for multiple items.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Nikto">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Acunetix</button>
+                    <span class="tooltip">A web vulnerability scanner that automatically audits web applications and websites.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Acunetix">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Burp Suite</button>
+                    <span class="tooltip">An integrated platform for performing security testing of web applications.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Burp Suite">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">OWASP ZAP</button>
+                    <span class="tooltip">An open-source web application security scanner.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="OWASP ZAP">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Password Attacks -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🔑</span> Password Attacks
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Hydra</button>
+                    <span class="tooltip">A fast network logon cracker supporting multiple protocols.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-800 hover:bg-red-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Hydra">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Medusa</button>
+                    <span class="tooltip">A speedy, parallel, modular, login brute-forcer.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-800 hover:bg-red-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Medusa">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Patator</button>
+                    <span class="tooltip">A multi-purpose brute-forcer, similar to Hydra and Nmap's bruteforce modules.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-800 hover:bg-red-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Patator">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Cain & Abel</button>
+                    <span class="tooltip">A password recovery tool for Microsoft Operating Systems.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-800 hover:bg-red-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Cain & Abel">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">John the Ripper</button>
+                    <span class="tooltip">A fast password cracker, currently available for many flavors of Unix, Windows, DOS, BeOS, and OpenVMS.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-800 hover:bg-red-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="John the Ripper">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Hash Cracking -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🔓</span> Hash Cracking
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Hashcat</button>
+                    <span class="tooltip">The world's fastest and most advanced password recovery utility.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Hashcat">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">John the Ripper</button>
+                    <span class="tooltip">A fast password cracker, also capable of cracking various hash types.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="John the Ripper (Hash)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Ophcrack</button>
+                    <span class="tooltip">A free Windows password cracker based on rainbow tables.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Ophcrack">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Cain & Abel</button>
+                    <span class="tooltip">A password recovery tool that can also crack various hash types.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Cain & Abel (Hash)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Online Hash Crackers</button>
+                    <span class="tooltip">Web services that offer hash cracking capabilities.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Online Hash Crackers">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Payload Generation -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🎯</span> Payload Generation
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">MSFvenom</button>
+                    <span class="tooltip">A standalone payload generator within the Metasploit Framework.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-indigo-800 hover:bg-indigo-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="MSFvenom">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">TheFatRat</button>
+                    <span class="tooltip">An exploiting tool that compiles a malware with popular payload and then the compiled malware can be executed on Linux, Windows, Mac and Android.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-indigo-800 hover:bg-indigo-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="TheFatRat">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Veil-Evasion</button>
+                    <span class="tooltip">A tool designed to generate metasploit payloads that bypass common antivirus solutions.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-indigo-800 hover:bg-indigo-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Veil-Evasion">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Shellter</button>
+                    <span class="tooltip">A dynamic shellcode injector, and the first truly dynamic PE infector.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-indigo-800 hover:bg-indigo-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Shellter">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: File Transfer -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🚀</span> File Transfer
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Netcat</button>
+                    <span class="tooltip">A networking utility for reading from and writing to network connections.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Netcat (File Transfer)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Python SimpleHTTPServer</button>
+                    <span class="tooltip">A simple HTTP server module for serving files.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Python SimpleHTTPServer">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SMBClient</button>
+                    <span class="tooltip">A client for accessing SMB/CIFS resources on servers.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SMBClient">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Wget</button>
+                    <span class="tooltip">A free utility for non-interactive download of files from the Web.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Wget">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Curl</button>
+                    <span class="tooltip">A command-line tool for transferring data with URLs.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Curl (File Transfer)">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Framework Tools -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧰</span> Framework Tools
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Metasploit Framework</button>
+                    <span class="tooltip">A penetration testing framework for developing and executing exploit code.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-orange-800 hover:bg-orange-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Metasploit Framework">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Empire</button>
+                    <span class="tooltip">A post-exploitation framework that uses PowerShell and Python.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-orange-800 hover:bg-orange-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Empire">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Cobalt Strike</button>
+                    <span class="tooltip">A commercial penetration testing tool for red team operations.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-orange-800 hover:bg-orange-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Cobalt Strike">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Pwnagotchi</button>
+                    <span class="tooltip">An A2C-based AI that learns to crack WPA keypairs.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-orange-800 hover:bg-orange-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Pwnagotchi">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Exploitation -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">💥</span> Exploitation
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Metasploit Framework</button>
+                    <span class="tooltip">Used for developing and executing exploit code against a remote target.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Metasploit Framework (Exploitation)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SQLMap</button>
+                    <span class="tooltip">An open-source penetration testing tool that automates the process of detecting and exploiting SQL injection flaws.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SQLMap">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Social-Engineer Toolkit (SET)</button>
+                    <span class="tooltip">An open-source penetration testing framework designed for social engineering.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Social-Engineer Toolkit (SET)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Exploit-DB</button>
+                    <span class="tooltip">A public archive of exploits and vulnerable software.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Exploit-DB">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Searchsploit</button>
+                    <span class="tooltip">A command-line tool for searching the Exploit-DB archive.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Searchsploit">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Post Exploitation -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🛠️</span> Post Exploitation
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Mimikatz</button>
+                    <span class="tooltip">A tool to extract plaintext passwords, hash, PIN code, and kerberos tickets from memory.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-yellow-800 hover:bg-yellow-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Mimikatz">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">PowerSploit</button>
+                    <span class="tooltip">A collection of Microsoft PowerShell modules that can be used to aid penetration testers.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-yellow-800 hover:bg-yellow-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="PowerSploit">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">BloodHound</button>
+                    <span class="tooltip">A tool for mapping relationships in an Active Directory environment.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-yellow-800 hover:bg-yellow-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="BloodHound">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">CrackMapExec</button>
+                    <span class="tooltip">A post-exploitation tool for quickly assessing the security of large Active Directory networks.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-yellow-800 hover:bg-yellow-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="CrackMapExec">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">LaZagne</button>
+                    <span class="tooltip">An open-source project used to retrieve passwords stored on a local computer.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-yellow-800 hover:bg-yellow-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="LaZagne">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Privilege Escalation -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">📈</span> Privilege Escalation
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">LinEnum</button>
+                    <span class="tooltip">A script for Linux privilege escalation enumeration.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="LinEnum">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">PEAS</button>
+                    <span class="tooltip">A collection of scripts for Windows and Linux privilege escalation.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="PEAS">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">PowerUp</button>
+                    <span class="tooltip">A PowerShell script that aims to elevate privileges in Windows environments.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="PowerUp">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Kernel Exploits</button>
+                    <span class="tooltip">Exploiting vulnerabilities in the operating system kernel.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Kernel Exploits">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Misconfigured Services</button>
+                    <span class="tooltip">Exploiting services running with excessive privileges.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Misconfigured Services">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-lime-600 hover:bg-lime-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Weak Permissions</button>
+                    <span class="tooltip">Exploiting files or directories with insecure permissions.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-lime-800 hover:bg-lime-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Weak Permissions">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Persistence -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🔁</span> Persistence
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Startup Folder</button>
+                    <span class="tooltip">Placing malicious executables in the system's startup directories.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Startup Folder">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Scheduled Tasks</button>
+                    <span class="tooltip">Creating scheduled tasks to execute malicious code periodically.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Scheduled Tasks">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Registry Run Keys</button>
+                    <span class="tooltip">Modifying Windows Registry keys to run programs on startup.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Registry Run Keys">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Service Creation</button>
+                    <span class="tooltip">Creating new services that run with elevated privileges.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Service Creation">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Backdoors -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">👹</span> Backdoors
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Netcat</button>
+                    <span class="tooltip">Can be used to create simple backdoors for remote access.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-fuchsia-800 hover:bg-fuchsia-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Netcat (Backdoors)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Meterpreter</button>
+                    <span class="tooltip">An advanced, dynamically extensible payload within Metasploit.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-fuchsia-800 hover:bg-fuchsia-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Meterpreter">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">PowerShell Empire</button>
+                    <span class="tooltip">Can establish persistent backdoors and listeners.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-fuchsia-800 hover:bg-fuchsia-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="PowerShell Empire (Backdoors)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Custom Backdoors</button>
+                    <span class="tooltip">Developing bespoke backdoors tailored to specific environments.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-fuchsia-800 hover:bg-fuchsia-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Custom Backdoors">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Log Clearing -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧼</span> Log Clearing
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">clear / history -c</button>
+                    <span class="tooltip">Linux commands to clear terminal history.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-gray-800 hover:bg-gray-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="clear / history -c">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">wevtutil cl</button>
+                    <span class="tooltip">Windows command to clear event logs.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-gray-800 hover:bg-gray-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="wevtutil cl">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Manual Deletion</button>
+                    <span class="tooltip">Directly deleting log files from the file system.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-gray-800 hover:bg-gray-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Manual Deletion">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Anti-Forensics -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">👻</span> Anti-Forensics
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-stone-600 hover:bg-stone-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Timestomp</button>
+                    <span class="tooltip">Modifying file timestamps to evade detection.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-stone-800 hover:bg-stone-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Timestomp">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-stone-600 hover:bg-stone-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Data Shredding</button>
+                    <span class="tooltip">Securely deleting data to prevent recovery.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-stone-800 hover:bg-stone-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Data Shredding">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-stone-600 hover:bg-stone-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Rootkits</button>
+                    <span class="tooltip">Hiding malicious processes, files, and network connections.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-stone-800 hover:bg-stone-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Rootkits">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-stone-600 hover:bg-stone-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Encryption</button>
+                    <span class="tooltip">Encrypting data to prevent unauthorized access.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-stone-800 hover:bg-stone-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Encryption (Anti-Forensics)">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Malware Analysis -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧬</span> Malware Analysis
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">IDA Pro</button>
+                    <span class="tooltip">A disassembler and debugger for reverse engineering.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="IDA Pro">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Ghidra</button>
+                    <span class="tooltip">A software reverse engineering (SRE) framework developed by the NSA.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Ghidra">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Wireshark</button>
+                    <span class="tooltip">A network protocol analyzer for capturing and inspecting network traffic.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Wireshark (Malware Analysis)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Cuckoo Sandbox</button>
+                    <span class="tooltip">An automated malware analysis system.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Cuckoo Sandbox">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Process Monitor</button>
+                    <span class="tooltip">A Windows utility for monitoring file system, Registry, and process/thread activity.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Process Monitor">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Volatility Framework</button>
+                    <span class="tooltip">An open-source memory forensics framework.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Volatility Framework">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Malware Detection -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧪</span> Malware Detection
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Antivirus Software</button>
+                    <span class="tooltip">Programs designed to detect and remove malware.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-rose-800 hover:bg-rose-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Antivirus Software">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">EDR</button>
+                    <span class="tooltip">Endpoint Detection and Response tools that monitor and respond to threats on endpoints.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-rose-800 hover:bg-rose-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="EDR">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">IDS</button>
+                    <span class="tooltip">Intrusion Detection Systems that monitor network traffic for suspicious activity.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-rose-800 hover:bg-rose-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="IDS">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SIEM Systems</button>
+                    <span class="tooltip">Security information and event management systems for log analysis.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-rose-800 hover:bg-rose-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SIEM Systems">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">YARA</button>
+                    <span class="tooltip">A tool aimed at helping malware researchers identify and classify malware samples.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-rose-800 hover:bg-rose-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="YARA">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Defense Evasion -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🫥</span> Defense Evasion
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Obfuscation</button>
+                    <span class="tooltip">Making code difficult to understand and analyze.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-violet-800 hover:bg-violet-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Obfuscation">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Encryption</button>
+                    <span class="tooltip">Encrypting payloads to bypass network security devices.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-violet-800 hover:bg-violet-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Encryption (Defense Evasion)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Process Hollowing</button>
+                    <span class="tooltip">Injecting malicious code into a legitimate process.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-violet-800 hover:bg-violet-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Process Hollowing">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">UAC Bypass</button>
+                    <span class="tooltip">Circumventing User Account Control in Windows.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-violet-800 hover:bg-violet-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="UAC Bypass">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Polymorphic Malware</button>
+                    <span class="tooltip">Malware that changes its identifiable features to avoid detection.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-violet-800 hover:bg-violet-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Polymorphic Malware">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Network Analysis -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🌐</span> Network Analysis
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Wireshark</button>
+                    <span class="tooltip">Captures and analyzes network packets.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-900 hover:bg-blue-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Wireshark (Network Analysis)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Tcpdump</button>
+                    <span class="tooltip">A command-line packet analyzer.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-900 hover:bg-blue-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Tcpdump">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Nmap</button>
+                    <span class="tooltip">Network discovery and security auditing.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-900 hover:bg-blue-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Nmap (Network Analysis)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Netstat</button>
+                    <span class="tooltip">Displays network connections, routing tables, interface statistics.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-900 hover:bg-blue-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Netstat">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Aircrack-ng</button>
+                    <span class="tooltip">A suite of tools for auditing wireless networks.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-blue-900 hover:bg-blue-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Aircrack-ng">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Defensive Tools -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧱</span> Defensive Tools
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Firewalls</button>
+                    <span class="tooltip">Network security systems that monitor and control incoming and outgoing network traffic.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-sky-800 hover:bg-sky-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Firewalls">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">IPS</button>
+                    <span class="tooltip">Intrusion Prevention Systems that actively block detected threats.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-sky-800 hover:bg-sky-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="IPS">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Antivirus Software</button>
+                    <span class="tooltip">Protects against malware.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-sky-800 hover:bg-sky-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Antivirus Software (Defensive)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Vulnerability Management Systems</button>
+                    <span class="tooltip">Identify, assess, and report on security vulnerabilities.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-sky-800 hover:bg-sky-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Vulnerability Management Systems">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SIEM</button>
+                    <span class="tooltip">Security Information and Event Management systems that aggregate and analyze security logs.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-sky-800 hover:bg-sky-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SIEM">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Web Exploitation -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🌍</span> Web Exploitation
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Burp Suite</button>
+                    <span class="tooltip">An integrated platform for performing security testing of web applications.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Burp Suite (Web Exploitation)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SQLMap</button>
+                    <span class="tooltip">Automates SQL injection detection and exploitation.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SQLMap (Web Exploitation)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">OWASP ZAP</button>
+                    <span class="tooltip">An open-source web application security scanner.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="OWASP ZAP (Web Exploitation)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Nikto</button>
+                    <span class="tooltip">Web server scanner.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Nikto (Web Exploitation)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">DirBuster</button>
+                    <span class="tooltip">A multi-threaded Java application designed to brute force directories and file names on web/application servers.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="DirBuster">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">XSSer</button>
+                    <span class="tooltip">An automatic framework to detect, exploit and report XSS vulnerabilities.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-red-900 hover:bg-red-950 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="XSSer">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Basic Tools -->
+        <section class="bg-gray-800 bg-opacity-70 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-300 flex items-center">
+                <span class="mr-3 text-3xl">🧱</span> Basic Tools
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="group relative">
+                    <button class="tool-button w-full bg-neutral-600 hover:bg-neutral-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Netcat</button>
+                    <span class="tooltip">A versatile networking utility for reading from and writing to network connections.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-neutral-800 hover:bg-neutral-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Netcat (Basic)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-neutral-600 hover:bg-neutral-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Curl</button>
+                    <span class="tooltip">A command-line tool for transferring data with URLs.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-neutral-800 hover:bg-neutral-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Curl (Basic)">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-neutral-600 hover:bg-neutral-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Ping</button>
+                    <span class="tooltip">Used to test the reachability of a host on an Internet Protocol (IP) network.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-neutral-800 hover:bg-neutral-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Ping">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-neutral-600 hover:bg-neutral-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Traceroute</button>
+                    <span class="tooltip">Displays the route and measuring transit delays of packets across an IP network.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-neutral-800 hover:bg-neutral-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="Traceroute">✨ Explain Tool</button>
+                </div>
+                <div class="group relative">
+                    <button class="tool-button w-full bg-neutral-600 hover:bg-neutral-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">SSH</button>
+                    <span class="tooltip">A cryptographic network protocol for operating network services securely over an unsecured network.</span>
+                    <button class="explain-tool-button w-full mt-2 bg-neutral-800 hover:bg-neutral-900 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" data-tool-name="SSH">✨ Explain Tool</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 text-center text-gray-500 text-sm relative z-10">
+        <p>&copy; 2025 Cybersecurity Cheat Sheet. All rights reserved.<br>Created by Cyber Buddy</p>
+    </footer>
+
+    <!-- Modal Structure -->
+    <div id="toolExplanationModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close-button" id="closeModalButton">&times;</button>
+            <h3 class="modal-title" id="modalToolName"></h3>
+            <div class="loading-spinner" id="loadingSpinner"></div>
+            <p class="modal-body" id="modalToolExplanation"></p>
+        </div>
+    </div>
+
+    <script>
+        // Starfield Animation JavaScript
+        window.onload = function() {
+            const canvas = document.getElementById('starfield-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            const numStars = 500; // Number of stars
+            const minStarSize = 1;
+            const maxStarSize = 3;
+            const minSpeed = 0.05;
+            const maxSpeed = 0.2;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initStars(); // Re-initialize stars on resize to distribute them correctly
+            }
+
+            function initStars() {
+                stars = []; // Clear existing stars
+                for (let i = 0; i < numStars; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: Math.random() * (maxStarSize - minStarSize) + minStarSize,
+                        speed: Math.random() * (maxSpeed - minSpeed) + minSpeed,
+                        opacity: Math.random() * 0.5 + 0.5 // Random opacity for twinkling effect
+                    });
+                }
+            }
+
+            function animateStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear canvas
+
+                for (let i = 0; i < numStars; i++) {
+                    const star = stars[i];
+
+                    // Update star position
+                    star.y += star.speed;
+
+                    // If star goes off screen, reset its position to the top
+                    if (star.y > canvas.height) {
+                        star.y = 0;
+                        star.x = Math.random() * canvas.width;
+                        star.size = Math.random() * (maxStarSize - minStarSize) + minStarSize;
+                        star.speed = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+                        star.opacity = Math.random() * 0.5 + 0.5;
+                    }
+
+                    // Draw star
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.shadowBlur = star.size * 2;
+                    ctx.shadowColor = `rgba(0, 255, 255, ${star.opacity * 0.7})`; /* Cyan glow */
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animateStars); // Loop animation
+            }
+
+            // Initial setup
+            resizeCanvas();
+            animateStars();
+
+            // Event listener for window resize
+            window.addEventListener('resize', resizeCanvas);
+
+            // Pre-defined tool explanations
+            const toolExplanations = {
+                "Nmap": "Nmap (Network Mapper) is a powerful open-source tool used for network discovery and security auditing. It helps identify live hosts, open ports, services, and operating systems on a network, making it essential for reconnaissance and vulnerability assessment.",
+                "Maltego": "Maltego is a graphical link analysis tool for open-source intelligence (OSINT) and forensics. It visualizes relationships between various data points like domains, IP addresses, and social media profiles, aiding in complex investigations.",
+                "Recon-ng": "Recon-ng is a full-featured reconnaissance framework designed for web-based open-source intelligence gathering. It automates the collection of publicly available information about targets, such as domains, emails, and infrastructure details.",
+                "Shodan": "Shodan is a search engine for Internet-connected devices, unlike traditional search engines that index web pages. It helps discover exposed devices, services, and potential vulnerabilities by scanning for open ports globally.",
+                "theHarvester": "theHarvester is an OSINT tool that gathers emails, subdomains, hostnames, and employee names from various public sources like search engines and PGP key servers. It's crucial for initial reconnaissance in penetration testing.",
+                "Sublist3r": "Sublist3r is a Python tool for fast subdomain enumeration using Open-Source Intelligence (OSINT). It leverages multiple search engines and services to discover subdomains of a target website, expanding the attack surface for testers.",
+
+                "Nessus": "Nessus is a proprietary vulnerability scanner widely used for auditing systems and networks. It identifies security weaknesses, misconfigurations, and compliance issues across various platforms, providing detailed reports for remediation.",
+                "OpenVAS": "OpenVAS (Open Vulnerability Assessment System) is an open-source vulnerability scanner and manager, part of the Greenbone Security Manager. It provides a comprehensive suite of services for vulnerability assessment and management.",
+                "Nikto": "Nikto is a web server scanner that performs extensive tests against web servers for multiple items. It checks for outdated software, dangerous files/CGIs, and other common web server vulnerabilities.",
+                "Acunetix": "Acunetix is a web vulnerability scanner that automatically audits web applications and websites. It detects a wide range of web vulnerabilities, including SQL Injection, Cross-site Scripting (XSS), and other critical flaws.",
+                "Burp Suite": "Burp Suite is an integrated platform for performing security testing of web applications. It offers a comprehensive set of tools for proxying, scanning, and exploiting web vulnerabilities, making it essential for web penetration testers.",
+                "OWASP ZAP": "OWASP ZAP (Zed Attack Proxy) is an open-source web application security scanner maintained by the Open Web Application Security Project (OWASP). It helps developers and penetration testers find security vulnerabilities in web applications.",
+
+                "Hydra": "Hydra is a fast and flexible network logon cracker that supports numerous protocols. It's widely used for brute-forcing login credentials against various services like SSH, FTP, and HTTP, to test password strength.",
+                "Medusa": "Medusa is a speedy, parallel, and modular login brute-forcer. It's designed to perform brute-force attacks against multiple services simultaneously, making it efficient for password guessing against various network protocols.",
+                "Patator": "Patator is a multi-purpose brute-forcer, similar to Hydra, supporting various services and protocols. It's a versatile tool used for password guessing attacks against authentication mechanisms.",
+                "Cain & Abel": "Cain & Abel is a password recovery tool for Microsoft Operating Systems. It can recover various types of passwords by sniffing networks, cracking encrypted passwords using brute-force or dictionary attacks, and analyzing routing protocols.",
+                "John the Ripper": "John the Ripper is a fast password cracker that detects weak Unix passwords. It's also highly effective at cracking various hash types (e.g., MD5, SHA-1) and is widely used for auditing password security.",
+
+                "Hashcat": "Hashcat is the world's fastest and most advanced password recovery utility. It supports a vast array of hashing algorithms and attack modes (e.g., brute-force, dictionary, hybrid), leveraging GPU power for extreme speed in cracking hashes.",
+                "John the Ripper (Hash)": "John the Ripper, primarily a password cracker, is also highly effective at cracking various hash types. It supports dictionary attacks and brute-force methods to uncover original passwords from their hashed forms.",
+                "Ophcrack": "Ophcrack is a free Windows password cracker based on rainbow tables. It can recover Windows login passwords by using precomputed hash tables, which significantly speeds up the cracking process compared to brute-force.",
+                "Cain & Abel (Hash)": "Beyond password recovery, Cain & Abel includes features for cracking various hash types. It can import hashes from different sources for offline cracking, assisting in forensic analysis and password auditing.",
+                "Online Hash Crackers": "Online Hash Crackers are web-based services that provide hash cracking capabilities. Users can submit hashed passwords to these platforms for attempted cracking against large databases of precomputed hashes or common passwords.",
+
+                "MSFvenom": "MSFvenom is a standalone payload generator within the Metasploit Framework. It's used to create various types of payloads for exploitation, including reverse shells, bind shells, and Meterpreter sessions, often for bypassing antivirus.",
+                "TheFatRat": "TheFatRat is an exploiting tool that compiles malware with popular payloads. It can generate executables for different operating systems (Linux, Windows, Mac, Android) for penetration testing, often used for social engineering campaigns.",
+                "Veil-Evasion": "Veil-Evasion is a tool designed to generate Metasploit payloads that bypass common antivirus solutions. It focuses on evading detection by obfuscating the payload's signature and behavior.",
+                "Shellter": "Shellter is a dynamic shellcode injector and the first truly dynamic PE infector. It allows users to inject custom shellcode into native Windows applications, making them malicious while retaining their original functionality.",
+
+                "Netcat (File Transfer)": "Netcat is a versatile networking utility often called the 'TCP/IP Swiss army knife.' It can be used for simple file transfers between systems by setting up listeners and connecting streams, making it useful for quick data movement.",
+                "Python SimpleHTTPServer": "Python's SimpleHTTPServer is a built-in module that quickly sets up a basic HTTP server in a directory. It's commonly used for serving files in a local network, enabling easy and quick file transfers without complex setup.",
+                "SMBClient": "SMBClient is a client program that allows Unix/Linux systems to access SMB/CIFS resources on Windows servers. It's used for browsing shares, uploading, and downloading files over the Server Message Block protocol.",
+                "Wget": "Wget is a free utility for non-interactive download of files from the web. It supports HTTP, HTTPS, and FTP protocols, making it useful for retrieving files from remote servers, even in unstable network conditions.",
+                "Curl (File Transfer)": "Curl is a command-line tool for transferring data with URLs. It supports a wide range of protocols and is often used for downloading or uploading files, as well as interacting with web services and APIs.",
+
+                "Metasploit Framework": "Metasploit Framework is a powerful open-source penetration testing framework for developing, testing, and executing exploit code. It provides a vast collection of exploits, payloads, and auxiliary modules to simulate real-world attacks.",
+                "Empire": "Empire is a post-exploitation framework that uses PowerShell for Windows and Python for Linux/OS X. It allows attackers to maintain persistence, escalate privileges, and move laterally within a compromised network.",
+                "Cobalt Strike": "Cobalt Strike is a commercial penetration testing tool primarily used for red team operations and adversary simulations. It offers advanced capabilities for command and control, lateral movement, and data exfiltration.",
+                "Pwnagotchi": "Pwnagotchi is an A2C-based AI that learns to crack WPA keypairs. It's a portable device that sniffs Wi-Fi networks and captures handshakes, attempting to crack passwords to demonstrate Wi-Fi security weaknesses.",
+
+                "Metasploit Framework (Exploitation)": "The Metasploit Framework is a comprehensive platform used for developing and executing exploit code against remote targets. It simplifies the process of identifying and leveraging vulnerabilities to gain unauthorized access.",
+                "SQLMap": "SQLMap is an open-source penetration testing tool that automates the process of detecting and exploiting SQL injection flaws. It can take over database servers, access file systems, and execute commands on the underlying operating system.",
+                "Social-Engineer Toolkit (SET)": "The Social-Engineer Toolkit (SET) is an open-source penetration testing framework designed for social engineering attacks. It includes various attack vectors like phishing, credential harvesting, and infectious media to trick users.",
+                "Exploit-DB": "Exploit-DB is a public archive of exploits and vulnerable software. It serves as a comprehensive resource for security researchers and penetration testers to find publicly available exploit code and proof-of-concepts.",
+                "Searchsploit": "Searchsploit is a command-line tool that allows users to search the Exploit-DB archive offline. It helps quickly find relevant exploit code and information based on keywords or vulnerability names, aiding in rapid exploitation.",
+
+                "Mimikatz": "Mimikatz is a powerful tool to extract plaintext passwords, hash, PIN code, and Kerberos tickets from memory. It's commonly used for credential dumping in Windows environments during post-exploitation to gain further access.",
+                "PowerSploit": "PowerSploit is a collection of Microsoft PowerShell modules designed to aid penetration testers during post-exploitation. It includes scripts for reconnaissance, privilege escalation, and persistence in Windows environments.",
+                "BloodHound": "BloodHound is a single-page web application that visualizes hidden relationships and attack paths in an Active Directory environment. It helps security professionals identify complex privilege escalation routes and lateral movement opportunities.",
+                "CrackMapExec": "CrackMapExec (CME) is a versatile post-exploitation tool for quickly assessing the security of large Active Directory networks. It automates common post-exploitation tasks like dumping hashes, executing commands, and interacting with SMB, LDAP, and other services.",
+                "LaZagne": "LaZagne is an open-source project used to retrieve passwords stored on a local computer. It supports various applications and browsers, making it useful for extracting stored credentials during post-exploitation or forensic analysis.",
+
+                "LinEnum": "LinEnum is a shell script for Linux privilege escalation enumeration. It automates the collection of system information, such as kernel version, installed software, and file permissions, to identify potential privilege escalation vectors.",
+                "PEAS": "PEAS (Privilege Escalation Awesome Scripts) is a collection of scripts for both Windows and Linux privilege escalation. They help identify common misconfigurations and vulnerabilities that can lead to elevated privileges on a compromised system.",
+                "PowerUp": "PowerUp is a PowerShell script that aims to elevate privileges in Windows environments. It identifies common Windows privilege escalation vulnerabilities, such as unquoted service paths, insecure service permissions, and DLL hijacking opportunities.",
+                "Kernel Exploits": "Kernel Exploits involve leveraging vulnerabilities within the operating system's kernel to gain root or system-level access. These are high-impact vulnerabilities that can grant full control over a compromised system.",
+                "Misconfigured Services": "Misconfigured Services refer to exploiting services running with excessive privileges or insecure configurations. Attackers can leverage these misconfigurations to execute arbitrary code or gain higher permissions on a system.",
+                "Weak Permissions": "Weak Permissions involve exploiting files or directories with insecure read, write, or execute permissions. This can lead to unauthorized data access, modification, or even privilege escalation if sensitive system files are writable by low-privileged users.",
+
+                "Startup Folder": "Placing malicious executables or scripts in the system's startup directories is a common persistence method. This ensures the malware runs automatically each time the system boots or a user logs in.",
+                "Scheduled Tasks": "Creating scheduled tasks to execute malicious code periodically or at specific events is a persistence technique. This allows an attacker to maintain access even if their initial session is lost or the system reboots.",
+                "Registry Run Keys": "Modifying Windows Registry keys (like 'Run', 'RunOnce') is a stealthy way to achieve persistence. These keys automatically execute programs on system startup or user logon, ensuring the malware restarts with the system.",
+                "Service Creation": "Creating new services that run with elevated privileges on a compromised system is a powerful persistence mechanism. Services can be configured to start automatically, providing a persistent and often stealthy backdoor.",
+
+                "Netcat (Backdoors)": "Netcat is a versatile tool that can be used to create simple backdoors for remote access. It can set up listeners and connect to remote shells, providing basic command and control capabilities over a compromised system.",
+                "Meterpreter": "Meterpreter is an advanced, dynamically extensible payload within the Metasploit Framework. It provides a powerful command-line interface for post-exploitation tasks, maintaining control, and interacting with the compromised system.",
+                "PowerShell Empire (Backdoors)": "PowerShell Empire is a post-exploitation framework that can establish persistent backdoors and listeners. It leverages PowerShell for stealthy operations in Windows environments, making it difficult to detect by traditional security solutions.",
+                "Custom Backdoors": "Custom Backdoors involve developing bespoke backdoors tailored to specific environments or target systems. These are often harder to detect as they are not based on known malware signatures and can be highly specialized.",
+
+                "clear / history -c": "These are Linux commands used to clear the terminal command history. 'clear' clears the screen, and 'history -c' clears the shell's command history, removing traces of executed commands for anti-forensics purposes.",
+                "wevtutil cl": "wevtutil cl is a Windows command-line utility used to clear event logs. This helps attackers remove evidence of their activities from system logs, making forensic analysis more challenging.",
+                "Manual Deletion": "Manual Deletion refers to directly deleting log files from the file system. While straightforward, this method aims to remove forensic evidence, though it might leave other traces or anomalies that can be detected.",
+
+                "Timestomp": "Timestomp is a technique used in anti-forensics to modify file timestamps (creation, modification, access times) to evade detection by forensic analysts. It helps blend malicious files with legitimate ones to hide their presence.",
+                "Data Shredding": "Data Shredding involves securely deleting data to prevent its recovery. This process overwrites the data multiple times with random patterns, making it unrecoverable by standard forensic tools and techniques.",
+                "Rootkits": "Rootkits are malicious software designed to hide the existence of other malware, processes, files, and network connections from legitimate system tools. They provide stealthy persistence and defense evasion capabilities.",
+                "Encryption (Anti-Forensics)": "Encryption is used in anti-forensics to encrypt data to prevent unauthorized access and analysis. Attackers may encrypt stolen data or their own tools to hinder forensic investigations and protect sensitive information.",
+
+                "IDA Pro": "IDA Pro is a powerful disassembler and debugger widely used for reverse engineering malware. It converts machine code into assembly language, aiding in understanding program behavior and identifying malicious functionalities.",
+                "Ghidra": "Ghidra is a software reverse engineering (SRE) framework developed by the NSA. It provides disassembler, decompiler, and debugger capabilities for analyzing malicious code across various platforms.",
+                "Wireshark (Malware Analysis)": "Wireshark is a widely used network protocol analyzer for capturing and inspecting network traffic. In malware analysis, it's essential for analyzing malware's network communication patterns, C2 traffic, and data exfiltration attempts.",
+                "Cuckoo Sandbox": "Cuckoo Sandbox is an automated malware analysis system. It executes suspicious files in a controlled virtual environment and records their behavior, providing detailed reports on file system changes, network activity, and API calls.",
+                "Process Monitor": "Process Monitor is a Windows utility that monitors and displays real-time file system, Registry, and process/thread activity. It's invaluable for observing malware's interactions with the operating system and identifying suspicious behavior.",
+                "Volatility Framework": "Volatility Framework is an open-source memory forensics framework. It's used for extracting digital artifacts from volatile memory (RAM) dumps, helping analysts investigate running malware, hidden processes, and network connections.",
+
+                "Antivirus Software": "Antivirus Software consists of programs designed to detect, prevent, and remove malicious software. They use signature-based detection, heuristics, and behavioral analysis to protect systems from various threats.",
+                "EDR": "EDR (Endpoint Detection and Response) tools continuously monitor and collect data from endpoints to detect and investigate suspicious activities. They provide advanced threat detection, response, and forensic capabilities to secure endpoints.",
+                "IDS": "IDS (Intrusion Detection Systems) are systems that monitor network traffic or system activities for suspicious patterns or policy violations. They alert administrators to potential security incidents, helping to identify attacks in progress.",
+                "SIEM Systems": "SIEM (Security Information and Event Management) systems aggregate and analyze security information and events from various sources across an organization's IT infrastructure. They provide centralized logging, correlation, and reporting for comprehensive threat detection.",
+                "YARA": "YARA is a tool aimed at helping malware researchers identify and classify malware samples. It uses pattern-matching rules to identify families of malware based on textual or binary patterns found in files.",
+
+                "Wireshark (Network Analysis)": "Wireshark is a premier network protocol analyzer used for capturing and interactively browsing network traffic. It helps in deep inspection of packets, troubleshooting network issues, and analyzing protocol behavior.",
+                "Tcpdump": "Tcpdump is a powerful command-line packet analyzer that allows users to capture and display TCP/IP and other packets directly from the network interface. It's often used for network debugging and security monitoring.",
+                "Nmap (Network Analysis)": "Nmap is a versatile network discovery and security auditing tool. It can scan large networks to identify live hosts, open ports, services, and operating systems, providing a comprehensive view of network topology.",
+                "Netstat": "Netstat is a command-line utility that displays network connections (both incoming and outgoing), routing tables, and network interface statistics. It's useful for understanding network activity and identifying suspicious connections.",
+                "Aircrack-ng": "Aircrack-ng is a complete suite of tools for auditing wireless networks. It's used for monitoring, attacking, testing, and cracking 802.11 wireless networks, helping to assess Wi-Fi security.",
+
+                "Firewalls": "Firewalls are network security systems that monitor and control incoming and outgoing network traffic based on predefined security rules. They act as a barrier between trusted and untrusted networks, preventing unauthorized access.",
+                "IPS": "IPS (Intrusion Prevention Systems) are network security devices that actively monitor network traffic for malicious activity and block detected threats in real-time. They extend IDS functionality by preventing attacks.",
+                "Antivirus Software (Defensive)": "Antivirus software protects against malware by detecting, preventing, and removing malicious programs from a computer system. It uses various techniques like signature matching and heuristic analysis to safeguard against threats.",
+                "Vulnerability Management Systems": "Vulnerability Management Systems are tools and processes used to identify, assess, and report on security vulnerabilities in an organization's IT infrastructure. They help prioritize and remediate weaknesses to reduce risk.",
+                "SIEM": "SIEM (Security Information and Event Management) systems aggregate and analyze security logs and event data from various sources. They provide centralized visibility, correlation, and reporting for effective threat detection and incident response.",
+
+                "Burp Suite (Web Exploitation)": "Burp Suite is an integrated platform for performing security testing of web applications. It offers a comprehensive set of tools for proxying, scanning, and exploiting web vulnerabilities, making it essential for web penetration testers.",
+                "SQLMap (Web Exploitation)": "SQLMap is an open-source penetration testing tool that automates the process of detecting and exploiting SQL injection flaws. It can take over database servers, access file systems, and execute commands on the underlying operating system.",
+                "OWASP ZAP (Web Exploitation)": "OWASP ZAP (Zed Attack Proxy) is an open-source web application security scanner maintained by the Open Web Application Security Project (OWASP). It helps developers and penetration testers find security vulnerabilities in web applications.",
+                "Nikto (Web Exploitation)": "Nikto is a web server scanner that performs extensive tests against web servers for multiple items. It checks for outdated software, dangerous files/CGIs, and other common web server vulnerabilities.",
+                "DirBuster": "DirBuster is a multi-threaded Java application designed to brute force directories and file names on web/application servers. It helps discover hidden files and directories that might contain sensitive information.",
+                "XSSer": "XSSer is an automatic framework to detect, exploit, and report Cross-Site Scripting (XSS) vulnerabilities. It provides various techniques to bypass filters and exploit XSS flaws in web applications.",
+
+                "Netcat (Basic)": "Netcat is a fundamental networking utility for reading from and writing to network connections. It's often called the 'TCP/IP Swiss army knife' due to its versatility for tasks like port scanning, banner grabbing, and simple communication.",
+                "Curl (Basic)": "Curl is a command-line tool for transferring data with URLs. It supports a wide range of protocols (HTTP, HTTPS, FTP, etc.) and is commonly used for downloading files, uploading data, and interacting with web services.",
+                "Ping": "Ping is a network utility used to test the reachability of a host on an Internet Protocol (IP) network. It measures the round-trip time for messages sent from the originating host to a destination computer, helping diagnose connectivity issues.",
+                "Traceroute": "Traceroute is a network diagnostic tool used to display the route (path) and measure transit delays of packets across an IP network. It helps identify network bottlenecks or points of failure between a source and destination.",
+                "SSH": "SSH (Secure Shell) is a cryptographic network protocol for operating network services securely over an unsecured network. It provides a secure channel over an unsecured network by encrypting traffic, commonly used for remote command-line access."
+            };
+
+            const explainButtons = document.querySelectorAll('.explain-tool-button');
+            const modal = document.getElementById('toolExplanationModal');
+            const closeModalButton = document.getElementById('closeModalButton');
+            const modalToolName = document.getElementById('modalToolName');
+            const modalToolExplanation = document.getElementById('modalToolExplanation');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            explainButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const toolName = button.dataset.toolName; // Get the tool name from the data-tool-name attribute
+                    modalToolName.textContent = toolName;
+                    modalToolExplanation.textContent = ''; // Clear previous explanation
+                    loadingSpinner.style.display = 'none'; // Ensure spinner is hidden as data is local
+
+                    const explanation = toolExplanations[toolName];
+                    if (explanation) {
+                        modalToolExplanation.textContent = explanation;
+                    } else {
+                        modalToolExplanation.textContent = 'Explanation not available for this tool.';
+                    }
+                    modal.classList.add('active'); // Show modal
+                });
+            });
+
+            closeModalButton.addEventListener('click', () => {
+                modal.classList.remove('active'); // Hide modal
+            });
+
+            // Close modal when clicking outside the content
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        };
+    </script>
+</body>
+</html>
